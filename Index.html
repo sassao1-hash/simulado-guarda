@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="QGM RS">
+<title>QGM RS — Simulado 15 Questões</title>
+<style>
+:root{--bg:#0f172a;--surface:#1e293b;--surface2:#273549;--border:#334155;--text:#f8fafc;--muted:#94a3b8;--accent:#38bdf8;--accent2:#0284c7;--ok:#22c55e;--okbg:rgba(34,197,94,.15);--err:#ef4444;--errbg:rgba(239,68,68,.15)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;overflow-wrap:break-word}
+html,body{margin:0;padding:0;width:100%;max-width:100vw;overflow-x:hidden;background:var(--bg);color:var(--text);font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;line-height:1.5}
+body{padding-bottom:60px}
+header{position:sticky;top:0;z-index:20;background:rgba(15,23,42,.96);backdrop-filter:blur(10px);border-bottom:1px solid var(--border);padding:12px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:960px;margin:0 auto 10px}
+h1{margin:0;font-size:1.05rem;font-weight:700}
+.placar{display:flex;gap:10px;font-size:.85rem;font-weight:700;flex-shrink:0}
+.okc{color:var(--ok)}.errc{color:var(--err)}
+.filtros{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;max-width:960px;margin:0 auto}
+select,button{border-radius:10px;border:1px solid var(--border);background:var(--surface);color:var(--text);font-size:.9rem;font-weight:600;padding:10px 12px;min-width:0}
+button{cursor:pointer;background:var(--accent2);border-color:var(--accent);white-space:nowrap}
+button:active{transform:scale(.98)}
+.pills{display:flex;gap:6px;overflow-x:auto;max-width:960px;margin:10px auto 0;scrollbar-width:none}
+.pills::-webkit-scrollbar{display:none}
+.pill{padding:6px 12px;border-radius:999px;font-size:.78rem;font-weight:700;background:var(--surface);border:1px solid var(--border);color:var(--muted);flex-shrink:0}
+.pill.active{background:var(--accent);color:#082f49;border-color:var(--accent)}
+main{max-width:960px;margin:14px auto 0;padding:0 12px}
+.barra{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;font-size:.84rem;color:var(--muted);margin-bottom:12px}
+#lista{display:flex;flex-direction:column;gap:14px;width:100%}
+.card{width:100%;background:var(--surface);border:1px solid var(--border);border-radius:14px;padding:15px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+.tag{font-size:.74rem;font-weight:700;padding:4px 9px;border-radius:6px;background:var(--surface2);color:var(--accent);border:1px solid rgba(56,189,248,.25)}
+.tag.b{color:#fde68a;border-color:rgba(253,230,138,.25)}
+.enun{margin:0 0 14px;font-size:.98rem;font-weight:500}
+.opts{display:flex;flex-direction:column;gap:10px;width:100%}
+.opt{display:flex;align-items:flex-start;gap:10px;text-align:left;width:100%;background:var(--surface2);border:1px solid var(--border);color:var(--text);border-radius:12px;padding:12px 14px;font-size:.93rem;font-weight:400;white-space:normal}
+.letra{font-weight:700;color:var(--accent);flex-shrink:0;min-width:20px}
+.txt{flex:1;min-width:0}
+.opt.certo{background:var(--okbg);border-color:var(--ok);color:#dcfce7;font-weight:600}
+.opt.certo .letra{color:var(--ok)}
+.opt.errado{background:var(--errbg);border-color:var(--err);color:#fee2e2}
+.opt.errado .letra{color:var(--err)}
+.fb{display:none;margin-top:12px;padding:12px 14px;border-radius:10px;background:rgba(15,23,42,.75);border-left:4px solid var(--accent);font-size:.9rem;color:#e2e8f0}
+.fb.show{display:block}
+.fb strong{color:var(--accent)}
+@media(max-width:600px){.filtros{grid-template-columns:1fr 1fr}.filtros button{grid-column:1/-1}.card{padding:13px 12px}}
+</style>
+</head>
+<body>
+<header>
+  <div class="top">
+    <h1>QGM RS • 15 Questões</h1>
+    <div class="placar">
+      <span class="okc">Acertos: <span id="ac">0</span></span>
+      <span class="errc">Erros: <span id="er">0</span></span>
+    </div>
+  </div>
+  <div class="filtros">
+    <select id="matSel" aria-label="Matéria"><option value="TODAS">Todas as Matérias</option></select>
+    <select id="banSel" aria-label="Banca">
+      <option value="TODAS">Todas as Bancas</option>
+      <option value="FUNDATEC">FUNDATEC</option>
+      <option value="OBJETIVA">OBJETIVA</option>
+      <option value="LEGALL">LEGALL</option>
+      <option value="IBAM">IBAM</option>
+    </select>
+    <button id="btnNovo" type="button">Novo Simulado (15)</button>
+  </div>
+  <div class="pills" id="pills">
+    <button type="button" class="pill active" data-b="TODAS">Todas</button>
+    <button type="button" class="pill" data-b="FUNDATEC">FUNDATEC</button>
+    <button type="button" class="pill" data-b="OBJETIVA">OBJETIVA</button>
+    <button type="button" class="pill" data-b="LEGALL">LEGALL</button>
+    <button type="button" class="pill" data-b="IBAM">IBAM</button>
+  </div>
+</header>
+<main>
+  <div class="barra">
+    <span id="infoQ">Preparando 15 questões...</span>
+    <button type="button" id="btnZerar" style="padding:5px 10px;font-size:.78rem;background:var(--surface2);border-color:var(--border)">Zerar placar</button>
+  </div>
+  <div id="lista"></div>
+</main>
+<script>
+const QTD=15;
+const LETRAS=["A","B","C","D"];
+const BANCAS=["FUNDATEC","OBJETIVA","LEGALL","IBAM"];
+const BASE={
+"Legislação Específica":[
+{b:"FUNDATEC",q:"A atuação preventiva da Guarda Municipal exige:",o:["Respeito à legalidade, impessoalidade, moralidade e proteção dos bens, serviços e instalações do Município.","Atuação sem subordinação à lei ou à Constituição.","Substituição integral da polícia judiciária.","Cobrança direta de tributos na via pública."],c:0,e:"A Guarda Municipal atua nos limites da lei e da CF/88 (art. 144, § 8º e Lei 13.022/2014)."},
+{b:"OBJETIVA",q:"O provimento em cargo efetivo de Guarda Municipal ocorre mediante:",o:["Aprovação prévia em concurso público de provas ou de provas e títulos.","Nomeação livre em comissão sem concurso.","Contratação temporária automática por tempo indeterminado.","Transferência de cargo federal sem certame."],c:0,e:"Cargos efetivos exigem concurso público (art. 37, II, CF/88)."},
+{b:"LEGALL",q:"Sobre o controle da atividade da Guarda Municipal:",o:["Submete-se ao controle interno, ao controle externo do Ministério Público e ao controle social.","É imune a qualquer fiscalização.","Responde apenas ao próprio comandante sem recurso.","Não abrange o patrulhamento preventivo."],c:0,e:"Controle interno, controle externo do MP e participação social asseguram legalidade."},
+{b:"IBAM",q:"Na preservação de espaços e bens públicos municipais, cabe ao agente:",o:["Atuar preventivamente, zelar pela integridade do patrimônio e acionar órgãos competentes diante de ilícitos.","Ignorar danos em praças fora do horário comercial.","Permitir uso privativo irregular de bem comum.","Dispensar prevenção em escolas e unidades de saúde."],c:0,e:"A tutela preventiva de bens, serviços e instalações municipais é missão central."}
+],
+"CTB":[
+{b:"FUNDATEC",q:"Pelo CTB (Lei 9.503/1997, art. 60), são vias urbanas:",o:["Trânsito rápido, arterial, coletora e local.","Expressa, secundária, rural e marginal.","Preferencial, vicinal, pedestres e exclusiva.","Principal, intermediária, acesso e retorno."],c:0,e:"Art. 60 do CTB: trânsito rápido, arterial, coletora e local."},
+{b:"OBJETIVA",q:"Em cruzamento não sinalizado (art. 29, III, CTB), tem preferência:",o:["O veículo que vier pela direita do condutor.","Sempre o veículo que buzinar primeiro.","Sempre o veículo de menor porte.","Ninguém, por não haver placa."],c:0,e:"Sem sinalização específica, a preferência é de quem vem pela direita."},
+{b:"LEGALL",q:"Dirigir sob influência de álcool (art. 165 do CTB) configura:",o:["Infração gravíssima com multa multiplicada e suspensão por 12 meses, sem prejuízo do crime do art. 306.","Infração leve apenas com advertência verbal.","Ilícito apenas se houver vítima fatal.","Conduta regular em trajetos curtos."],c:0,e:"Art. 165 prevê infração gravíssima, multa agravada e suspensão por 12 meses."},
+{b:"IBAM",q:"Sobre o cinto de segurança no CTB (art. 65):",o:["É obrigatório para condutor e passageiros em todas as vias, salvo exceções do CONTRAN.","Exige-se apenas em rodovias.","É dispensável atrás em área urbana.","Vale só para carros fabricados após 2020."],c:0,e:"Uso obrigatório para condutor e passageiros em todas as vias."}
+],
+"Direito Penal":[
+{b:"FUNDATEC",q:"Pelo princípio da legalidade penal (art. 1º CP e art. 5º, XXXIX, CF/88):",o:["Não há crime sem lei anterior que o defina, nem pena sem prévia cominação legal.","Lei penal mais grave retroage sempre.","Cabe analogia para criar crime novo.","A pena pode passar da pessoa do condenado."],c:0,e:"Exige-se lei anterior definindo o crime e cominando a pena."},
+{b:"OBJETIVA",q:"Na legítima defesa (art. 25 do CP), o agente:",o:["Repele, com uso moderado dos meios necessários, injusta agressão atual ou iminente a direito próprio ou de outrem.","Age contra agressão futura e hipotética.","Pode exceder os meios sem moderação.","Só protege patrimônio próprio."],c:0,e:"Agressão injusta atual ou iminente, meios necessários e moderação."},
+{b:"LEGALL",q:"O crime de desacato (art. 331 do CP) ocorre quando alguém:",o:["Desacata funcionário público no exercício da função ou em razão dela.","Ofende amigo em casa durante folga.","Pratica crime exclusivamente privado.","Atinge particular sem função pública."],c:0,e:"Tutela o respeito devido ao funcionário no exercício ou em razão da função."},
+{b:"IBAM",q:"A principal diferença entre furto (art. 155) e roubo (art. 157) é:",o:["No roubo há violência, grave ameaça ou redução da resistência da vítima; no furto, não.","No furto há sempre arma de fogo.","No roubo não há intenção de subtrair.","Ambos exigem lesão corporal grave."],c:0,e:"Violência, grave ameaça ou meio que reduza a resistência caracterizam o roubo."}
+],
+"Direito Constitucional":[
+{b:"FUNDATEC",q:"Sobre a segurança pública no art. 144 da CF/88:",o:["É dever do Estado, direito e responsabilidade de todos, exercida pelos órgãos constitucionais, com guardas municipais no § 8º.","Cabe apenas às Forças Armadas em paz.","Pertence só à Polícia Federal.","É exclusiva de segurança privada."],c:0,e:"Art. 144 disciplina a segurança pública e o § 8º trata das guardas municipais."},
+{b:"OBJETIVA",q:"No caput do art. 5º da CF/88, são direitos invioláveis:",o:["Vida, liberdade, igualdade, segurança e propriedade.","Apenas propriedade e livre comércio.","Somente segurança e sigilo bancário.","Apenas direito de reunião e greve."],c:0,e:"Art. 5º, caput: vida, liberdade, igualdade, segurança e propriedade."},
+{b:"LEGALL",q:"Pela inviolabilidade de domicílio (art. 5º, XI, CF/88), à noite sem consentimento só cabe entrar em caso de:",o:["Flagrante delito, desastre ou para prestar socorro.","Cumprimento de mandado judicial.","Qualquer ronda administrativa.","Curiosidade de terceiros."],c:0,e:"Mandado judicial só durante o dia; à noite, apenas flagrante, desastre ou socorro."},
+{b:"IBAM",q:"A organização político-administrativa do Brasil (art. 18 da CF/88) reúne:",o:["União, Estados, Distrito Federal e Municípios, todos autônomos.","Municípios subordinados sem autonomia.","Apenas União e Estados.","Estados sem autonomia."],c:0,e:"União, Estados, DF e Municípios são entes federativos autônomos."}
+],
+"Direito Administrativo":[
+{b:"FUNDATEC",q:"Os princípios expressos no caput do art. 37 da CF/88 são:",o:["Legalidade, impessoalidade, moralidade, publicidade e eficiência.","Legalidade, oportunidade, conveniência, sigilo e hierarquia.","Impessoalidade, autotutela, finalidade, razoabilidade e controle.","Moralidade, supremacia, continuidade, especialidade e publicidade."],c:0,e:"LIMPE: Legalidade, Impessoalidade, Moralidade, Publicidade e Eficiência."},
+{b:"OBJETIVA",q:"O poder de polícia administrativo consiste em:",o:["Limitar ou disciplinar direito, interesse ou liberdade em favor do interesse público.","Aplicar pena criminal de prisão.","Criar tributo por decreto.","Ignorar a lei em nome da urgência."],c:0,e:"Condiciona e limita atividades e direitos particulares em prol da coletividade."},
+{b:"LEGALL",q:"Sobre anulação e revogação de atos administrativos (Súmula 473 do STF):",o:["A Administração anula atos ilegais e revoga atos legais por conveniência ou oportunidade.","Revogação ocorre por ilegalidade.","Anulação ocorre por conveniência.","Atos ilegais jamais podem ser anulados."],c:0,e:"Anulação = ilegalidade; revogação = conveniência e oportunidade."},
+{b:"IBAM",q:"São atributos comuns do ato administrativo:",o:["Presunção de legitimidade/veracidade, imperatividade, autoexecutoriedade e tipicidade.","Irrecorribilidade, sigilo absoluto, gratuidade e imutabilidade.","Discricionariedade total e ausência de lei.","Retroatividade irrestrita e falta de motivação."],c:0,e:"Presunção de legitimidade, imperatividade, autoexecutoriedade e tipicidade."}
+],
+"Língua Portuguesa":[
+{b:"FUNDATEC",q:"Há emprego correto da crase em:",o:["Os agentes chegaram à sede da corporação no horário.","O prazo começa à partir de segunda-feira.","Entregou o ofício à ela ontem.","Seguiram à pé até o local."],c:0,e:"'À sede' junta preposição 'a' + artigo 'a'. Não há crase antes de 'partir', 'ela' ou 'pé'."},
+{b:"OBJETIVA",q:"A concordância verbal está correta em:",o:["Faltam dois dias para o encerramento das inscrições.","Fazem três anos que o concurso ocorreu.","Haviam muitas pessoas na sala.","Existe várias questões de trânsito."],c:0,e:"'Dois dias' é sujeito de 'faltam'. 'Fazer' (tempo) e 'haver' (= existir) ficam no singular."},
+{b:"LEGALL",q:"A grafia correta da palavra é:",o:["Exceção","Excessão","Eccessão","Exseção"],c:0,e:"Escreve-se 'exceção' com 'x' e 'ç'."},
+{b:"IBAM",q:"O uso da vírgula está correto em:",o:["Durante a ronda noturna, a equipe constatou a falha.","A equipe, constatou a falha rapidamente.","Estudou bastante, mas perdeu o prazo.","Compareceram, à solenidade hoje."],c:0,e:"Vírgula após adjunto adverbial deslocado; não se separa sujeito do verbo."}
+],
+"Direito Processual Penal":[
+{b:"FUNDATEC",q:"O inquérito policial caracteriza-se por ser:",o:["Procedimento administrativo, inquisitório, informativo e dispensável para a denúncia.","Processo judicial contraditório que aplica pena.","Obrigatório sem exceção para denunciar.","Meio de condenação criminal."],c:0,e:"É inquisitório, informativo e dispensável se já houver elementos suficientes."},
+{b:"OBJETIVA",q:"Pelo art. 302 do CPP, está em flagrante delito quem:",o:["Comete a infração, acaba de cometê-la, é perseguido logo após ou é encontrado logo depois com objetos que façam presumir a autoria.","Só é preso exatamente no ato sem perseguição.","É encontrado dias depois sem vestígios.","Confessa apenas por escrito depois."],c:0,e:"Art. 302 engloba flagrante próprio, impróprio e presumido."},
+{b:"LEGALL",q:"Pelo art. 301 do CPP, na prisão em flagrante:",o:["Qualquer do povo poderá e as autoridades policiais e seus agentes deverão prender.","Só o juiz pode prender em flagrante.","Particular é proibido de deter em flagrante.","A polícia pode ignorar flagrante livremente."],c:0,e:"Facultativo ('poderá') para qualquer do povo; obrigatório ('deverão') para agentes policiais."},
+{b:"IBAM",q:"Ao ser preso, o indivíduo tem direito:",o:["À identificação dos responsáveis pela prisão ou interrogatório e a permanecer calado.","Ao anonimato obrigatório dos agentes.","À presunção de culpa pelo silêncio.","À ausência de comunicação à família."],c:0,e:"Art. 5º, LXIII e LXIV, CF/88: direito ao silêncio e à identificação dos responsáveis."}
+],
+"Legislação de Segurança Pública":[
+{b:"FUNDATEC",q:"Pela Lei 13.022/2014 (art. 3º), é princípio mínimo das guardas municipais:",o:["Proteção dos direitos humanos fundamentais, do exercício da cidadania e das liberdades públicas.","Subordinação permanente às Forças Armadas.","Atuação fechada sem contato comunitário.","Uso desproporcional da força."],c:0,e:"Art. 3º da Lei 13.022/2014 fixa princípios mínimos de atuação."},
+{b:"OBJETIVA",q:"Entre as competências gerais da Lei 13.022/2014 (art. 4º) está:",o:["Proteger bens, serviços, logradouros públicos municipais e instalações do Município.","Investigar crimes federais com exclusividade.","Executar penas em presídios estaduais.","Julgar tributos municipais."],c:0,e:"Art. 4º da Lei 13.022/2014 estabelece as competências gerais."},
+{b:"LEGALL",q:"No SUSP (Lei 13.675/2018), as guardas municipais:",o:["Integram o sistema como integrantes operacionais em atuação conjunta.","São excluídas da segurança pública.","Atuam apenas na Justiça Eleitoral.","Perdem autonomia municipal."],c:0,e:"A Lei 13.675/2018 insere as guardas municipais no SUSP."},
+{b:"IBAM",q:"No uso da força pelo agente público, devem ser observados:",o:["Legalidade, necessidade, proporcionalidade, moderação e conveniência.","Excesso após cessar o risco.","Dispensa de proporcionalidade em viatura.","Inaplicabilidade em ações preventivas."],c:0,e:"O uso da força deve ser legal, necessário e proporcional."}
+],
+"Informática":[
+{b:"FUNDATEC",q:"Programa ou arquivo que busca ocultar-se no sistema para passar despercebido por defesas caracteriza:",o:["Trojan / Rootkit (ocultação e dissimulação).","Impressora térmica.","Backup criptografado.","Filtro antispam."],c:0,e:"Trojans e rootkits dissimulam presença ou enganam o usuário."},
+{b:"OBJETIVA",q:"Na navegação segura na internet:",o:["HTTPS usa criptografia para proteger dados entre navegador e servidor.","Senhas curtas iguais em tudo são ideais.","Links encurtados desconhecidos são sempre seguros.","Phishing exige acesso físico ao PC."],c:0,e:"HTTPS protege a comunicação por criptografia."},
+{b:"LEGALL",q:"Em planilhas (Excel/Calc), soma-se de A1 até A10 com:",o:["=SOMA(A1:A10)","=MÉDIA(A1;A10)","=CONT.NÚM(A1-A10)","#SOMA(A1:A10)"],c:0,e:"Intervalo contínuo usa dois pontos: =SOMA(A1:A10)."},
+{b:"IBAM",q:"Sobre cópia de segurança (backup):",o:["Manter cópias atualizadas e isoladas facilita recuperar dados após falhas ou ransomware.","Uma cópia no mesmo disco danificado basta.","Não precisa testar restauração.","Arquivos apagados nunca importam."],c:0,e:"Backups periódicos e isolados protegem contra perda de dados."}
+],
+"Matemática e Raciocínio Lógico":[
+{b:"FUNDATEC",q:"6 guardas fazem uma ronda em 4h. No mesmo ritmo, 8 guardas farão a mesma ronda em:",o:["3 horas.","5 horas.","6 horas.","2 horas."],c:0,e:"Grandezas inversas: 6 × 4 = 24; 24 ÷ 8 = 3 horas."},
+{b:"OBJETIVA",q:"Acertar 40 de 50 questões equivale a:",o:["80%.","75%.","85%.","70%."],c:0,e:"40 ÷ 50 = 0,80 = 80%."},
+{b:"LEGALL",q:"A negação de 'Pedro é guarda e Maria é agente' (p ∧ q) equivale a:",o:["Pedro não é guarda ou Maria não é agente (~p ∨ ~q).","Pedro não é guarda e Maria não é agente (~p ∧ ~q).","Se Pedro é guarda, então Maria não é agente.","Pedro é guarda ou Maria é agente."],c:0,e:"Por De Morgan, ~(p ∧ q) equivale a (~p ∨ ~q)."},
+{b:"IBAM",q:"Qual é o próximo número de 3, 6, 12, 24, ...?",o:["48.","36.","30.","60."],c:0,e:"Cada termo dobra: 24 × 2 = 48."}
+],
+"Legislação Especial":[
+{b:"FUNDATEC",q:"Pela Lei Maria da Penha (Lei 11.340/2006, art. 7º), são formas de violência doméstica e familiar contra a mulher:",o:["Física, psicológica, sexual, patrimonial e moral.","Apenas física e patrimonial.","Somente moral e trabalhista.","Apenas violência na rua."],c:0,e:"Art. 7º elenca 5 formas: física, psicológica, sexual, patrimonial e moral."},
+{b:"OBJETIVA",q:"O Estatuto da Pessoa Idosa (Lei 10.741/2003) assegura direitos a pessoas com idade igual ou superior a:",o:["60 anos.","65 anos exclusivamente.","55 anos.","70 anos."],c:0,e:"Art. 1º: idade igual ou superior a 60 anos."},
+{b:"LEGALL",q:"Pelo ECA (Lei 8.069/1990), à criança (menor de 12 anos) que pratica ato infracional aplicam-se:",o:["Medidas protetivas (art. 105), e não medidas socioeducativas.","Reclusão em presídio comum.","Internação obrigatória por 3 anos.","Multa penal direta."],c:0,e:"Criança que comete ato infracional recebe medidas protetivas (art. 105)."},
+{b:"IBAM",q:"O descumprimento de medida protetiva de urgência (art. 24-A da Lei 11.340/2006):",o:["Configura crime, independentemente da competência cível ou criminal do juiz.","Deixa de existir se o agressor discordar.","É mera infração de trânsito.","Impede ação policial em flagrante."],c:0,e:"Art. 24-A tipifica como crime o descumprimento de medida protetiva deferida."}
+]
+};
+
+const MATERIAS=Object.keys(BASE);
+const BANCO=[];
+let seq=1;
+for(let c=1;c<=15;c++){
+  MATERIAS.forEach((m,mi)=>{
+    BASE[m].forEach((item,i)=>{
+      BANCO.push({
+        id:seq++,
+        mat:m,
+        ban:c===1?item.b:BANCAS[(i+c+mi)%BANCAS.length],
+        q:c===1?item.q:`[Bloco ${c}] ${item.q}`,
+        o:item.o.slice(),
+        c:item.c,
+        e:item.e
+      });
+    });
+  });
+}
+
+const st={mat:"TODAS",ban:"TODAS",atuais:[],resp:{},ac:0,er:0};
+
+function shuf(arr){
+  const a=arr.slice();
+  for(let i=a.length-1;i>0;i--){
+    const j=Math.floor(Math.random()*(i+1));
+    [a[i],a[j]]=[a[j],a[i]];
+  }
+  return a;
+}
+
+function embOpcoes(item,posCorreta){
+  const certa=item.o[item.c];
+  const erradas=shuf(item.o.filter((_,idx)=>idx!==item.c));
+  const opts=erradas.slice();
+  opts.splice(posCorreta,0,certa);
+  return {...item,opts,correta:posCorreta};
+}
+
+function gerar15(){
+  const filt=BANCO.filter(x=>(st.mat==="TODAS"||x.mat===st.mat)&&(st.ban==="TODAS"||x.ban===st.ban));
+  let sel=[];
+  if(st.mat==="TODAS"){
+    const grupos={};
+    filt.forEach(x=>{if(!grupos[x.mat])grupos[x.mat]=[];grupos[x.mat].push(x);});
+    const mats=shuf(Object.keys(grupos));
+    const filas={};
+    mats.forEach(m=>filas[m]=shuf(grupos[m]));
+    while(sel.length<QTD){
+      let pegou=false;
+      for(const m of shuf(mats)){
+        if(sel.length>=QTD)break;
+        if(filas[m]&&filas[m].length){sel.push(filas[m].pop());pegou=true;}
+      }
+      if(!pegou)break;
+    }
+    sel=shuf(sel);
+  }else{
+    sel=shuf(filt).slice(0,QTD);
+  }
+  let gabaritos=[];
+  while(gabaritos.length<sel.length)gabaritos=gabaritos.concat(shuf([0,1,2,3]));
+  st.atuais=sel.map((x,idx)=>embOpcoes(x,gabaritos[idx]));
+  st.resp={};
+  render();
+}
+
+function placar(){
+  document.getElementById("ac").textContent=st.ac;
+  document.getElementById("er").textContent=st.er;
+}
+
+function responder(id,esc){
+  if(st.resp[id]!==undefined)return;
+  const q=st.atuais.find(x=>x.id===id);
+  if(!q)return;
+  st.resp[id]=esc;
+  if(esc===q.correta)st.ac++;else st.er++;
+  placar();
+  const card=document.querySelector('[data-id="'+id+'"]');
+  if(!card)return;
+  card.querySelectorAll(".opt").forEach((btn,idx)=>{
+    btn.disabled=true;
+    if(idx===q.correta)btn.classList.add("certo");
+    else if(idx===esc)btn.classList.add("errado");
+  });
+  const fb=card.querySelector(".fb");
+  fb.innerHTML="<strong>Gabarito: "+LETRAS[q.correta]+"</strong> — "+q.e;
+  fb.classList.add("show");
+}
+
+function render(){
+  const lista=document.getElementById("lista");
+  const info=document.getElementById("infoQ");
+  const mTxt=st.mat==="TODAS"?"Todas as matérias":st.mat;
+  const bTxt=st.ban==="TODAS"?"Todas as bancas":st.ban;
+  info.textContent=st.atuais.length+" questões • "+mTxt+" • "+bTxt;
+  if(!st.atuais.length){
+    lista.innerHTML='<div class="card">Nenhuma questão encontrada para este filtro. Toque em <strong>Novo Simulado (15)</strong>.</div>';
+    return;
+  }
+  lista.innerHTML=st.atuais.map((q,i)=>{
+    const btns=q.opts.map((t,idx)=>'<button type="button" class="opt" onclick="responder('+q.id+','+idx+')"><span class="letra">'+LETRAS[idx]+')</span><span class="txt">'+t+'</span></button>').join("");
+    return '<article class="card" data-id="'+q.id+'"><div class="tags"><span class="tag">Questão '+(i+1)+' de '+st.atuais.length+'</span><span class="tag">'+q.mat+'</span><span class="tag b">'+q.ban+'</span></div><p class="enun">'+q.q+'</p><div class="opts">'+btns+'</div><div class="fb"></div></article>';
+  }).join("");
+}
+
+function setBanca(b){
+  st.ban=b;
+  document.getElementById("banSel").value=b;
+  document.querySelectorAll(".pill").forEach(p=>p.classList.toggle("active",p.dataset.b===b));
+  gerar15();
+}
+
+const mSel=document.getElementById("matSel");
+MATERIAS.forEach(m=>{const op=document.createElement("option");op.value=m;op.textContent=m;mSel.appendChild(op);});
+mSel.addEventListener("change",e=>{st.mat=e.target.value;gerar15();});
+document.getElementById("banSel").addEventListener("change",e=>setBanca(e.target.value));
+document.querySelectorAll(".pill").forEach(p=>p.addEventListener("click",()=>setBanca(p.dataset.b)));
+document.getElementById("btnNovo").addEventListener("click",()=>{gerar15();window.scrollTo({top:0,behavior:"smooth"});});
+document.getElementById("btnZerar").addEventListener("click",()=>{st.ac=0;st.er=0;placar();});
+
+placar();
+gerar15();
+</script>
+</body>
+</html>
